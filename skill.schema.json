@@ -46,6 +46,14 @@
               "description": {
                 "type": "string",
                 "description": "What this capability does."
+              },
+              "module": {
+                "type": "string",
+                "description": "Python module path (e.g. openkiln.skills.smartlead.workflow)."
+              },
+              "class": {
+                "type": "string",
+                "description": "Class name implementing the interface (e.g. SmartleadSink)."
               }
             },
             "additionalProperties": false
