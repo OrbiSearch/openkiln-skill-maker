@@ -1,6 +1,6 @@
 # OpenKiln Skill Maker
 
-Build skills for [OpenKiln](https://github.com/OrbiSearch/openkiln) — the open-source agentic data workflow CLI.
+Build skills for [OpenKiln](https://github.com/OrbiSearch/openkiln) — the open-source agentic GTM data workflow CLI.
 
 This repo provides everything needed to create, validate, and submit OpenKiln skills:
 
