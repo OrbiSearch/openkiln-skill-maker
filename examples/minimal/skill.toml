@@ -1,0 +1,8 @@
+[skill]
+name = "minimal"
+version = "0.1.0"
+description = "Bare-minimum skill example."
+author = "OpenKiln"
+
+[skill.requires]
+skills = []
