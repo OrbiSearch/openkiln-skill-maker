@@ -1,0 +1,38 @@
+# OpenKiln Skill Manifest
+# See SKILL-SPEC.md section 2 for full documentation.
+#
+# Replace all <placeholders> with actual values.
+# Remove sections that don't apply to your skill.
+
+[skill]
+name = "<name>"                 # must match directory name, lowercase
+version = "0.1.0"
+description = "<One-line description of what this skill does.>"
+author = "<your name or org>"
+
+# What this skill provides to the workflow engine.
+# Types: source, transform, sink
+# Name format: <skillname>.<capability>
+[[skill.provides]]
+type = "sink"                   # or "source" or "transform"
+name = "<name>.<action>"        # e.g. smartlead.push, orbisearch.validate
+description = "<What this capability does>"
+
+# Other skills this skill is commonly used with.
+# INFORMATIONAL ONLY — skills must never import each other's Python code.
+[skill.requires]
+skills = []                     # e.g. ["crm"]
+
+# External configuration (API keys, etc).
+# Remove this section if the skill has no external dependencies.
+[[skill.config]]
+key = "<NAME>_API_KEY"
+env_var = "<NAME>_API_KEY"
+config_path = "skills.<name>.api_key"
+required = true
+
+# Record types this skill handles (for import/dedup).
+# Remove if the skill doesn't handle record imports.
+[[skill.record_types]]
+name = "contact"
+dedup_key = "email"

@@ -1,0 +1,42 @@
+-- <name>.db
+-- OpenKiln <Name> skill schema v1
+--
+-- <Describe what this skill tracks locally.>
+-- References records.id in core.db.
+--
+-- API: <url>
+
+-- ============================================================
+-- <TABLE NAME>
+-- <Description of this table's purpose.>
+-- ============================================================
+
+-- CREATE TABLE IF NOT EXISTS things (
+--   id                  INTEGER PRIMARY KEY,     -- API object ID
+--   name                TEXT    NOT NULL,
+--   status              TEXT,
+--   synced_at           TEXT    NOT NULL DEFAULT (datetime('now'))
+-- );
+
+-- ============================================================
+-- LEAD PUSHES (if this skill pushes contacts)
+-- Tracks which contacts were pushed to which targets.
+-- Used for dedup and engagement sync.
+-- ============================================================
+
+-- CREATE TABLE IF NOT EXISTS lead_pushes (
+--   id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+--   record_id           INTEGER NOT NULL,         -- references core.db records.id
+--   target_id           INTEGER NOT NULL,          -- e.g. campaign_id
+--   email               TEXT    NOT NULL,
+--   push_status         TEXT    NOT NULL DEFAULT 'pushed',
+--   pushed_at           TEXT    NOT NULL DEFAULT (datetime('now')),
+--   last_synced_at      TEXT,
+--   UNIQUE(record_id, target_id)
+-- );
+--
+-- CREATE INDEX IF NOT EXISTS idx_lead_pushes_record_id
+--   ON lead_pushes (record_id);
+--
+-- CREATE INDEX IF NOT EXISTS idx_lead_pushes_target_id
+--   ON lead_pushes (target_id);
