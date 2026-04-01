@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OpenKiln Skill Manifest",
+  "description": "Schema for skill.toml — the machine-readable skill contract.",
+  "type": "object",
+  "required": ["skill"],
+  "properties": {
+    "skill": {
+      "type": "object",
+      "required": ["name", "version", "description"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "Skill name. Must match the directory name. Lowercase, no hyphens."
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "description": "Semantic version (MAJOR.MINOR.PATCH)."
+        },
+        "description": {
+          "type": "string",
+          "description": "One-line description of what the skill does."
+        },
+        "author": {
+          "type": "string",
+          "description": "Author or organisation name."
+        },
+        "provides": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["type", "name", "description"],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["source", "transform", "sink"],
+                "description": "Workflow capability type."
+              },
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z_]+\\.[a-z_]+$",
+                "description": "Qualified name (e.g. smartlead.push, orbisearch.validate)."
+              },
+              "description": {
+                "type": "string",
+                "description": "What this capability does."
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "Workflow capabilities this skill provides."
+        },
+        "requires": {
+          "type": "object",
+          "properties": {
+            "skills": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "Skill names this skill typically chains with (informational only)."
+            }
+          },
+          "additionalProperties": false,
+          "description": "Dependencies (informational — skills must never import each other)."
+        },
+        "config": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["key"],
+            "properties": {
+              "key": {
+                "type": "string",
+                "description": "Config key name (e.g. SMARTLEAD_API_KEY)."
+              },
+              "env_var": {
+                "type": "string",
+                "description": "Environment variable name."
+              },
+              "config_path": {
+                "type": "string",
+                "description": "Path in config.toml (e.g. skills.smartlead.api_key)."
+              },
+              "required": {
+                "type": "boolean",
+                "description": "Whether this config is required for the skill to function."
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "External configuration required by this skill."
+        },
+        "record_types": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "dedup_key"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Record type name (e.g. contact, company)."
+              },
+              "dedup_key": {
+                "type": "string",
+                "description": "Column used for deduplication (e.g. email, domain)."
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "Record types this skill handles."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
