@@ -46,6 +46,8 @@ author = "OrbiSearch"
 type = "sink"                   # source, transform, or sink
 name = "smartlead.push"
 description = "Push contacts to a Smartlead campaign"
+module = "openkiln.skills.smartlead.workflow"
+class = "SmartleadSink"
 
 # Other skills this skill depends on (for workflow composition, not Python imports)
 # This is informational — skills must NEVER import other skills' Python code
@@ -393,29 +395,76 @@ def _connection() -> sqlite3.Connection:
 
 ---
 
-## 9. Provider: providers/<name>.py
+## 9. Workflow Interfaces: workflow.py
 
-Optional — implements the workflow Sink/Source/Transform interface.
-Located in `openkiln/providers/<name>.py` (not inside the skill directory).
+Skills that provide workflow capabilities (Source, Transform, or Sink)
+implement the interfaces defined in `openkiln/core/`. The implementation
+lives in `openkiln/skills/<name>/workflow.py`.
 
-Only needed when the skill provides workflow capabilities (declared in
-`skill.toml` under `[[skill.provides]]`).
+### Source
 
 ```python
-from openkiln.skills.<name>.api import get_client
-from openkiln.skills.<name> import queries
+from openkiln.core import Source
 
-def push(rows: list[dict], *, campaign_id: int, **kwargs) -> dict:
-    """Sink: push rows to the external service."""
-    # batch, dedup, push, record locally
-    return {"pushed": N, "skipped": M}
+class MySource(Source):
+    def read(self, **config) -> Iterator[dict]:
+        """Yield rows as dicts. Must include 'record_id' in each row."""
+        # config comes from the workflow YAML source section
+        # e.g. type="contacts", filter={"segment": "..."}
+        yield {"record_id": 1, "email": "a@b.com", ...}
 ```
+
+### Transform
+
+```python
+from openkiln.core import Transform
+
+class MyTransform(Transform):
+    def apply(self, row: dict) -> dict | None:
+        """Process a row. Return None to drop it from the pipeline."""
+        # call external API, enrich the row, etc
+        row["new_field"] = "new_value"
+        return row
+```
+
+### Sink
+
+```python
+from openkiln.core import Sink
+
+class MySink(Sink):
+    def write(self, rows: list[dict], **config) -> dict:
+        """Write rows to destination. Return {"written": N}."""
+        # config comes from the workflow YAML sink section
+        # e.g. action="push", campaign_id="12345"
+        return {"written": len(rows)}
+```
+
+### Registration
+
+Declare implementations in skill.toml with `module` and `class` fields:
+
+```toml
+[[skill.provides]]
+type = "sink"
+name = "myskill.push"
+description = "Push contacts to my service"
+module = "openkiln.skills.myskill.workflow"
+class = "MySink"
+```
+
+The workflow engine reads skill.toml, imports the module, instantiates
+the class, and calls the interface methods. No hardcoded dispatch.
 
 ### Rules
 
-- Reuse the same logic as CLI commands (don't duplicate)
+- One file: `workflow.py` in the skill directory
 - Import from the skill's own modules only — never from other skills
-- Accept `**kwargs` for forward compatibility
+- Source must yield dicts with `record_id` key
+- Transform receives and returns plain dicts — no framework types
+- Sink receives a list of dicts and returns a summary dict
+- Handle API errors gracefully — transforms should return the row
+  with a status field rather than crashing the pipeline
 
 ---
 

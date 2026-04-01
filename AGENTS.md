@@ -166,18 +166,37 @@ unexpected types (strings instead of ints, nested structures, etc).
 
 ---
 
-### Step 4: Provider (Workflow Sink/Source)
+### Step 4: Workflow Interfaces (Source/Transform/Sink)
 
 If the skill provides workflow capabilities (declared in skill.toml):
 
-Create `openkiln/providers/<name>.py`.
+Create `openkiln/skills/<name>/workflow.py`.
 
-This implements the function that the workflow engine will call.
-Reuse logic from CLI commands — don't duplicate.
+Implement the appropriate interface(s) from `openkiln.core`:
 
-See SKILL-SPEC.md section 9.
+- **Source** — subclass `Source`, implement `read(**config) -> Iterator[dict]`
+- **Transform** — subclass `Transform`, implement `apply(row) -> dict | None`
+- **Sink** — subclass `Sink`, implement `write(rows, **config) -> dict`
 
-**Commit** with message: `feat: implement <name> workflow sink/source`
+Register in skill.toml with `module` and `class` fields:
+```toml
+[[skill.provides]]
+type = "sink"
+name = "<name>.push"
+module = "openkiln.skills.<name>.workflow"
+class = "MySink"
+```
+
+See SKILL-SPEC.md section 9 for full examples.
+
+**Verify:**
+```python
+from openkiln.skills.<name>.workflow import MySink
+from openkiln.core import Sink
+assert issubclass(MySink, Sink)
+```
+
+**Commit** with message: `feat: implement <name> workflow interfaces`
 
 ---
 
